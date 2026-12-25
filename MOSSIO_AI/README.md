@@ -1,25 +1,17 @@
-# MOSSIO AI 0.1.3
+# MOSSIO AI 0.1
 
-Android-first Persian chat client (Kotlin + Jetpack Compose) with a FastAPI backend for Google Gemini.
+Android client + Cloudflare Worker backend for Gemini.
 
-## Build APK automatically
-The workflow at `.github/workflows/mossio-ai-android.yml` builds a debug APK on changes to this project or when manually dispatched. Download the APK from the completed GitHub Actions run under **Artifacts**.
+## Backend deployment
+Worker name: `mossio-ai-api`
+Endpoint: `https://mossio-ai-api.nazgolfarokhi2.workers.dev`
 
-## Backend
-Python 3.10+:
-```bash
-cd MOSSIO_AI/backend
-python -m venv .venv
-# activate the environment, then:
-pip install -r requirements.txt
-```
-Set `GEMINI_API_KEY` in the backend process environment only. Never put the key in Android code or commit it.
-```bash
-uvicorn app:app --host 0.0.0.0 --port 8000
-```
-Health check: `/health`.
+Set a Worker secret named `GEMINI_API_KEY` in Cloudflare Dashboard:
+Workers & Pages → mossio-ai-api → Settings → Variables and Secrets → Add → Secret.
+Never put the Gemini key in the Android app or commit it to GitHub.
 
-## Android connection
-The default `BASE_URL` is Android Emulator host routing (`10.0.2.2`). For a physical phone, change it to the computer's private LAN IP and keep both devices on the same trusted Wi-Fi.
+The Worker exposes:
+- `GET /health`
+- `POST /chat` with JSON `{ "message": "...", "history": [] }`
 
-This is a development prototype. Before public deployment, add authentication, per-user quotas, rate limiting, HTTPS, and persistent storage. The current workflow creates a debug APK, not a Play Store release.
+The backend uses Gemini 2.5 Flash. The Android app connects over HTTPS.

@@ -13,10 +13,10 @@ import java.util.concurrent.TimeUnit
 data class ApiTurn(val role: String, val text: String)
 
 object ApiClient {
-    // Emulator: 10.0.2.2. Physical device: replace with your computer's private LAN IP.
-    private const val BASE_URL = "http://10.0.2.2:8000/"
+    // Public HTTPS endpoint. Gemini credentials remain on the Cloudflare Worker.
+    private const val BASE_URL = "https://mossio-ai-api.nazgolfarokhi2.workers.dev/"
     private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
