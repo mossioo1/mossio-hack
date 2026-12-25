@@ -3,6 +3,7 @@ package com.mossio.ai
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +18,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -24,14 +27,74 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mossio.ai.data.ApiClient
 import com.mossio.ai.data.ApiTurn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private data class ChatMessage(val id: Int, val text: String, val fromUser: Boolean)
 
+@Composable
+private fun MossioApp() {
+    var showSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(1500)
+        showSplash = false
+    }
+    if (showSplash) {
+        MossioSplash()
+    } else {
+        MossioChat()
+    }
+}
+
+@Composable
+private fun MossioSplash() {
+    val navy = Color(0xFF080D1C)
+    Box(
+        modifier = Modifier.fillMaxSize().background(navy),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.mossio_ai_splash),
+            contentDescription = "MOSSIO AI splash screen",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Box(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0.0f to Color(0x22080D1C),
+                    0.55f to Color.Transparent,
+                    1.0f to Color(0xCC080D1C)
+                )
+            )
+        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Bottom,
+            modifier = Modifier.fillMaxSize().padding(bottom = 54.dp)
+        ) {
+            Text(
+                "MOSSIO AI",
+                color = Color.White,
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 3.sp
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "YOUR IDEAS. AMPLIFIED.",
+                color = Color(0xFF69B8FF),
+                fontSize = 10.sp,
+                letterSpacing = 2.sp
+            )
+        }
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MossioChat() }
+        setContent { MossioApp() }
     }
 }
 
